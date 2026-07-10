@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/vehicles")
 public class VehicleController {
@@ -49,5 +51,26 @@ public class VehicleController {
         }
 
         return new ResponseEntity<>(results, HttpStatus.OK);
+    }
+
+    @PostMapping("/{id}/image")
+    public ResponseEntity<Vehicle> uploadVehicleImage(
+            @PathVariable Long id,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+
+        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(id);
+        if (vehicleOpt.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        Vehicle vehicle = vehicleOpt.get();
+
+        // In a production environment, you would transfer the file stream to a disk store
+        // For our architecture verification slate, we will save the file metadata path
+        String simulationStoredPath = "/static/uploads/" + file.getOriginalFilename();
+        vehicle.setImageUrl(simulationStoredPath);
+
+        Vehicle updatedVehicle = vehicleRepository.save(vehicle);
+        return new ResponseEntity<>(updatedVehicle, HttpStatus.OK);
     }
 }
