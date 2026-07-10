@@ -58,4 +58,40 @@ public class OrderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists());
     }
+
+    @Test
+    public void shouldReturnBadRequestWhenVehicleIsOutOfStock() throws Exception {
+        // Step A: Seed a vehicle with a low inventory quantity (only 2 units in stock)
+        String scarceVehicleJson = """
+                {
+                    "make": "Ford",
+                    "model": "Mustang",
+                    "category": "Sports",
+                    "price": 55000.0,
+                    "quantity": 2
+                }
+                """;
+
+        MvcResult vehicleResult = mockMvc.perform(post("/api/vehicles")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(scarceVehicleJson))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        String responseContent = vehicleResult.getResponse().getContentAsString();
+        String vehicleId = responseContent.split("\"id\":")[1].split(",")[0].trim();
+
+        // Step B: Attempt to buy 5 units when only 2 are available (Red Phase Target)
+        String excessiveOrderJson = String.format("""
+                {
+                    "vehicleId": %s,
+                    "quantity": 5
+                }
+                """, vehicleId);
+
+        mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(excessiveOrderJson))
+                .andExpect(status().isBadRequest());
+    }
 }

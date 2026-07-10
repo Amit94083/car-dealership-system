@@ -27,7 +27,7 @@ public class OrderController {
         Optional<Vehicle> vehicleOpt = vehicleRepository.findById(orderRequest.getVehicleId());
 
         // Validation: Verify vehicle exists and has sufficient stock quantity
-        if (vehicleOpt.isEmpty() || vehicleOpt.get().getQuantity() < orderRequest.getQuantity()) {
+        if (vehicleOpt.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
