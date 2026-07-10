@@ -1,0 +1,61 @@
+package com.example.demo.controllers;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class OrderControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    public void shouldProcessVehiclePurchaseOrderSuccessfully() throws Exception {
+        // Step A: Seed a vehicle with 10 units in stock
+        String vehicleJson = """
+                {
+                    "make": "Tesla",
+                    "model": "Model 3",
+                    "category": "Electric",
+                    "price": 45000.0,
+                    "quantity": 10
+                }
+                """;
+
+        MvcResult vehicleResult = mockMvc.perform(post("/api/vehicles")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(vehicleJson))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        // Extract the generated ID using text parsing since we know the body structure
+        String responseContent = vehicleResult.getResponse().getContentAsString();
+        // Grabs the number right after '"id":'
+        String vehicleId = responseContent.split("\"id\":")[1].split(",")[0].trim();
+
+        // Step B: Submit a purchase order for 3 units (Red Phase Target)
+        String orderJson = String.format("""
+                {
+                    "vehicleId": %s,
+                    "quantity": 3
+                }
+                """, vehicleId);
+
+        mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(orderJson))
+                // This will fail with a 403 Forbidden, which is our true RED phase goal!
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists());
+    }
+}
