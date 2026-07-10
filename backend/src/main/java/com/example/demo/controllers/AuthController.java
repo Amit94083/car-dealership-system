@@ -36,7 +36,8 @@ public class AuthController {
 
         userRepository.save(user);
 
-        AuthResponse response = new AuthResponse(user, "mocked-jwt-token-value");
+        String token = com.example.demo.config.JwtUtil.generateToken(user.getEmail());
+        AuthResponse response = new AuthResponse(user, token);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
@@ -48,7 +49,8 @@ public class AuthController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        AuthResponse response = new AuthResponse(userOpt.get(), "mocked-jwt-login-token-value");
+        String token = com.example.demo.config.JwtUtil.generateToken(userOpt.get().getEmail());
+        AuthResponse response = new AuthResponse(userOpt.get(), token);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
