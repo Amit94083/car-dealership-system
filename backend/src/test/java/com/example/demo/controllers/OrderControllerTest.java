@@ -32,7 +32,10 @@ public class OrderControllerTest {
                 }
                 """;
 
+        String adminToken = com.example.demo.config.JwtUtil.generateToken("admin@dealership.com", "ADMIN");
+
         MvcResult vehicleResult = mockMvc.perform(post("/api/vehicles")
+                .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(vehicleJson))
                 .andExpect(status().isCreated())
@@ -74,7 +77,10 @@ public class OrderControllerTest {
                 }
                 """;
 
+        String adminToken = com.example.demo.config.JwtUtil.generateToken("admin@dealership.com", "ADMIN");
+
         MvcResult vehicleResult = mockMvc.perform(post("/api/vehicles")
+                .header("Authorization", "Bearer " + adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(scarceVehicleJson))
                 .andExpect(status().isCreated())

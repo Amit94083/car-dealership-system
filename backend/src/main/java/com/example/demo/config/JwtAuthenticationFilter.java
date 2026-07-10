@@ -38,10 +38,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // Extract email claim from payload segment
             String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
             String email = payloadJson.split("\"sub\":\"")[1].split("\"")[0];
+            String role = payloadJson.split("\"role\":\"")[1].split("\"")[0];
+
+            // Map the parsed role string directly into a Spring GrantedAuthority structure
+            org.springframework.security.core.authority.SimpleGrantedAuthority authority =
+                    new org.springframework.security.core.authority.SimpleGrantedAuthority(role);
 
             // Set the security context explicitly for Spring
             UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                    email, null, Collections.emptyList());
+                    email, null, Collections.singletonList(authority));
             SecurityContextHolder.getContext().setAuthentication(authToken);
 
         } catch (Exception e) {

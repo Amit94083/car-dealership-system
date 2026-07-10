@@ -9,7 +9,7 @@ public class JwtUtil {
 
     private static final String SECRET_KEY = "super-secret-dealership-key-for-jwt-signature-verification-pass-phrase-etc";
 
-    public static String generateToken(String email) {
+    public static String generateToken(String email, String role) {
         try {
             // Header: JWT standard configuration
             String header = "{\"alg\":\"HS256\",\"typ\":\"JWT\"}";
@@ -17,7 +17,7 @@ public class JwtUtil {
             // Payload: Contains the user identity and issuing timestamps
             long now = System.currentTimeMillis() / 1000;
             long exp = now + 3600; // 1-hour validity window
-            String payload = String.format("{\"sub\":\"%s\",\"iat\":%d,\"exp\":%d}", email, now, exp);
+            String payload = String.format("{\"sub\":\"%s\",\"role\":\"%s\",\"iat\":%d,\"exp\":%d}", email, role, now, exp);
 
             // Base64Url Encode components
             String encodedHeader = Base64.getUrlEncoder().withoutPadding().encodeToString(header.getBytes(StandardCharsets.UTF_8));
@@ -38,5 +38,9 @@ public class JwtUtil {
         } catch (Exception e) {
             throw new RuntimeException("Error executing token generation signature", e);
         }
+    }
+
+    public static String generateToken(String email) {
+        return generateToken(email, "USER");
     }
 }
