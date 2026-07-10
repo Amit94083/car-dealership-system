@@ -57,4 +57,34 @@ public class AuthControllerTest {
                 .content(duplicateUserJson))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    public void shouldAuthenticateExistingUserSuccessfully() throws Exception {
+        // Step A: Seed a user directly into the system for login lookup
+        String registrationJson = """
+                {
+                    "name": "Bob Jones",
+                    "email": "bob@example.com",
+                    "password": "SecretPassword789"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registrationJson));
+
+        // Step B: Attempt credentials verification check (Red Phase Target)
+        String loginJson = """
+                {
+                    "email": "bob@example.com",
+                    "password": "SecretPassword789"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(loginJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").exists());
+    }
 }
