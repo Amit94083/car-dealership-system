@@ -95,4 +95,28 @@ public class VehicleControllerTest {
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[0].make").value("Ford"));
     }
+
+    @Test
+    public void shouldRejectVehicleCreationWhenUserIsNotAdmin() throws Exception {
+        // Step A: Generate a valid user token, but with a standard "USER" context profile
+        String standardUserToken = com.example.demo.config.JwtUtil.generateToken("regular@example.com");
+
+        String newVehicleJson = """
+                {
+                    "make": "Hyundai",
+                    "model": "Elantra",
+                    "category": "Sedan",
+                    "price": 22000.0,
+                    "quantity": 4
+                }
+                """;
+
+        // Step B: Attempt vehicle creation (Red Phase Target)
+        mockMvc.perform(post("/api/vehicles")
+                .header("Authorization", "Bearer " + standardUserToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(newVehicleJson))
+                // We expect a 403 Forbidden status because regular users lack admin rights
+                .andExpect(status().isForbidden());
+    }
 }
