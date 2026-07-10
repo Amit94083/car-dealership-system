@@ -1,0 +1,15 @@
+# Target/Build folders
+**/target/
+**/build/
+**/dist/
+**/node_modules/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.log
+
+# Operating System files
+.DS_Store
+Thumbs.db
