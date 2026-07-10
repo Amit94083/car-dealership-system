@@ -18,6 +18,9 @@ public class AuthControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private com.example.demo.repositories.UserRepository userRepository;
+
     @Test
     public void shouldRegisterNewUserSuccessfully() throws Exception {
         String userJson = """
@@ -34,6 +37,11 @@ public class AuthControllerTest {
                 // This will fail with a 401 or 404, which is our true RED phase goal!
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").exists());
+
+        // Fetch the saved user from the database to check encryption (Red Phase Target)
+        com.example.demo.entities.User savedUser = userRepository.findByEmail("john@example.com").orElseThrow();
+        org.junit.jupiter.api.Assertions.assertNotEquals("SecurePassword123", savedUser.getPassword());
+        org.junit.jupiter.api.Assertions.assertTrue(savedUser.getPassword().startsWith("$2a$"));
     }
 
     @Test
