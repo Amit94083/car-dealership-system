@@ -51,10 +51,12 @@ public class OrderControllerTest {
                 }
                 """, vehicleId);
 
+        String validUserToken = com.example.demo.config.JwtUtil.generateToken("buyer@example.com");
+
         mockMvc.perform(post("/api/orders")
+                .header("Authorization", "Bearer " + validUserToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(orderJson))
-                // This will fail with a 403 Forbidden, which is our true RED phase goal!
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists());
     }
@@ -89,7 +91,10 @@ public class OrderControllerTest {
                 }
                 """, vehicleId);
 
+        String validUserToken = com.example.demo.config.JwtUtil.generateToken("buyer@example.com");
+
         mockMvc.perform(post("/api/orders")
+                .header("Authorization", "Bearer " + validUserToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(excessiveOrderJson))
                 .andExpect(status().isBadRequest());
@@ -104,7 +109,10 @@ public class OrderControllerTest {
                 }
                 """;
 
+        String validUserToken = com.example.demo.config.JwtUtil.generateToken("buyer@example.com");
+
         mockMvc.perform(post("/api/orders")
+                .header("Authorization", "Bearer " + validUserToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(invalidOrderJson))
                 .andExpect(status().isBadRequest());
