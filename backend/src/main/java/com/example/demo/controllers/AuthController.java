@@ -42,4 +42,26 @@ public class AuthController {
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<Map<String, Object>> login(@RequestBody com.example.demo.dto.LoginRequest request) {
+        // Look up user credentials in the database
+        java.util.Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
+
+        // Verify user exists and credentials match plain-text (we will securely hash this later)
+        if (userOpt.isEmpty() || !userOpt.get().getPassword().equals(request.getPassword())) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+
+        User user = userOpt.get();
+        Map<String, Object> response = new HashMap<>();
+        response.put("token", "mocked-jwt-login-token-value");
+
+        Map<String, String> userDetails = new HashMap<>();
+        userDetails.put("email", user.getEmail());
+        userDetails.put("name", user.getName());
+        response.put("user", userDetails);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 }
