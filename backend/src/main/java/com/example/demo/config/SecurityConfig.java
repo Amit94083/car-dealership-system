@@ -17,6 +17,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/vehicles/**").permitAll() // Open temporarily
+                .requestMatchers("/api/orders/**").permitAll() // Open temporarily
                 .anyRequest().authenticated()
             );
         return http.build();
