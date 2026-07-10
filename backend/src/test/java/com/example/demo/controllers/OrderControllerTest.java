@@ -94,4 +94,19 @@ public class OrderControllerTest {
                 .content(excessiveOrderJson))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    public void shouldReturnBadRequestWhenVehicleDoesNotExist() throws Exception {
+        String invalidOrderJson = """
+                {
+                    "vehicleId": 9999,
+                    "quantity": 1
+                }
+                """;
+
+        mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(invalidOrderJson))
+                .andExpect(status().isBadRequest());
+    }
 }
