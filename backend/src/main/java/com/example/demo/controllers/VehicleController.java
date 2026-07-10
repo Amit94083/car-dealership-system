@@ -19,4 +19,10 @@ public class VehicleController {
         Vehicle savedVehicle = vehicleRepository.save(vehicle);
         return new ResponseEntity<>(savedVehicle, HttpStatus.CREATED);
     }
+
+    @GetMapping
+    public ResponseEntity<java.util.List<Vehicle>> getAllVehicles() {
+        java.util.List<Vehicle> vehicles = vehicleRepository.findAll();
+        return new ResponseEntity<>(vehicles, HttpStatus.OK);
+    }
 }
