@@ -109,4 +109,21 @@ public class OrderControllerTest {
                 .content(invalidOrderJson))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    public void shouldRejectOrderPlacementWhenJwtTokenIsMissing() throws Exception {
+        // Step A: Attempt an order placement payload without headers (Red Phase Target)
+        String unauthorizedOrderJson = """
+                {
+                    "vehicleId": 1,
+                    "quantity": 1
+                }
+                """;
+
+        mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(unauthorizedOrderJson))
+                // Once secured, an order without a bearer token header must be blocked with 401 Unauthorized
+                .andExpect(status().isUnauthorized());
+    }
 }
