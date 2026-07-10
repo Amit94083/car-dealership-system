@@ -1,5 +1,7 @@
 package com.example.demo.controllers;
 
+import com.example.demo.repositories.VehicleRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -8,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -17,6 +20,14 @@ public class VehicleControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private VehicleRepository vehicleRepository;
+
+    @BeforeEach
+    public void setUp() {
+        vehicleRepository.deleteAll(); // Form isolates the test database state completely
+    }
 
     @Test
     public void shouldCreateNewVehicleSuccessfully() throws Exception {
@@ -33,7 +44,6 @@ public class VehicleControllerTest {
         mockMvc.perform(post("/api/vehicles")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(vehicleJson))
-                // This will fail with a 404 since the route doesn't exist yet!
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.make").value("Toyota"));
@@ -41,7 +51,6 @@ public class VehicleControllerTest {
 
     @Test
     public void shouldReturnListOfAvailableVehiclesSuccessfully() throws Exception {
-        // Step A: Pre-seed a vehicle record into the database environment
         String newVehicleJson = """
                 {
                     "make": "Honda",
@@ -56,8 +65,7 @@ public class VehicleControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(newVehicleJson));
 
-        // Step B: Attempt to retrieve the vehicle array (Red Phase Target)
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/vehicles")
+        mockMvc.perform(get("/api/vehicles")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
@@ -66,7 +74,6 @@ public class VehicleControllerTest {
 
     @Test
     public void shouldFilterVehiclesByCriteriaSuccessfully() throws Exception {
-        // Step A: Pre-seed varied vehicle records to evaluate accurate filtering
         String suvJson = """
                 {
                     "make": "Ford",
@@ -81,8 +88,7 @@ public class VehicleControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(suvJson));
 
-        // Step B: Target search endpoint focusing on Category (Red Phase Target)
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/vehicles/search")
+        mockMvc.perform(get("/api/vehicles/search")
                 .param("category", "SUV")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
