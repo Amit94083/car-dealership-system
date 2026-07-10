@@ -38,4 +38,29 @@ public class VehicleControllerTest {
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.make").value("Toyota"));
     }
+
+    @Test
+    public void shouldReturnListOfAvailableVehiclesSuccessfully() throws Exception {
+        // Step A: Pre-seed a vehicle record into the database environment
+        String newVehicleJson = """
+                {
+                    "make": "Honda",
+                    "model": "Civic",
+                    "category": "Sedan",
+                    "price": 24000.0,
+                    "quantity": 3
+                }
+                """;
+
+        mockMvc.perform(post("/api/vehicles")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(newVehicleJson));
+
+        // Step B: Attempt to retrieve the vehicle array (Red Phase Target)
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/vehicles")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[0].make").value("Honda"));
+    }
 }
