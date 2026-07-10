@@ -128,4 +128,33 @@ public class VehicleControllerTest {
                 // We expect a 403 Forbidden status because regular users lack admin rights
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    public void shouldUploadVehicleImageSuccessfullyByAdmin() throws Exception {
+        // Step A: Seed a vehicle to attach the image to
+        String adminToken = com.example.demo.config.JwtUtil.generateToken("admin@dealership.com", "ADMIN");
+
+        com.example.demo.entities.Vehicle vehicle = new com.example.demo.entities.Vehicle();
+        vehicle.setMake("Chevrolet");
+        vehicle.setModel("Corvette");
+        vehicle.setCategory("Sports");
+        vehicle.setPrice(80000.0);
+        vehicle.setQuantity(1);
+        vehicle = vehicleRepository.save(vehicle);
+
+        // Step B: Create a mock multipart file payload
+        org.springframework.mock.web.MockMultipartFile mockFile =
+                new org.springframework.mock.web.MockMultipartFile(
+                        "file",
+                        "corvette.jpg",
+                        org.springframework.http.MediaType.IMAGE_JPEG_VALUE,
+                        "test-image-binary-content".getBytes()
+                );
+
+        // Step C: Execute multipart request (Red Phase Target)
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/vehicles/" + vehicle.getId() + "/image")
+                .file(mockFile)
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+    }
 }
