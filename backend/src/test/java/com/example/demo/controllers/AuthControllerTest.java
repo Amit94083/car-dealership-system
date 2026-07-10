@@ -35,4 +35,26 @@ public class AuthControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.token").exists());
     }
+
+    @Test
+    public void shouldReturnBadRequestWhenEmailIsAlreadyRegistered() throws Exception {
+        String duplicateUserJson = """
+                {
+                    "name": "Alice Smith",
+                    "email": "alice@example.com",
+                    "password": "Password123"
+                }
+                """;
+
+        // First registration attempt (Should pass)
+        mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(duplicateUserJson));
+
+        // Second registration attempt with identical email (Should fail - Red Phase)
+        mockMvc.perform(post("/api/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(duplicateUserJson))
+                .andExpect(status().isBadRequest());
+    }
 }
