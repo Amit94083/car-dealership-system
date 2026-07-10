@@ -1,15 +1,17 @@
 package com.example.demo.controllers;
 
+import com.example.demo.dto.AuthResponse;
+import com.example.demo.dto.LoginRequest;
 import com.example.demo.dto.RegisterRequest;
 import com.example.demo.entities.User;
 import com.example.demo.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -18,50 +20,35 @@ public class AuthController {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> register(@RequestBody RegisterRequest request) {
-        // Business Rule Check: Duplicate validation query
+    public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest request) {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
-        // Map DTO payload elements to database structure and persist
         User user = new User();
         user.setName(request.getName());
         user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
         userRepository.save(user);
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("token", "mocked-jwt-token-value");
-
-        Map<String, String> userDetails = new HashMap<>();
-        userDetails.put("email", user.getEmail());
-        userDetails.put("name", user.getName());
-        response.put("user", userDetails);
-
+        AuthResponse response = new AuthResponse(user, "mocked-jwt-token-value");
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody com.example.demo.dto.LoginRequest request) {
-        // Look up user credentials in the database
-        java.util.Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+        Optional<User> userOpt = userRepository.findByEmail(request.getEmail());
 
-        // Verify user exists and credentials match plain-text (we will securely hash this later)
-        if (userOpt.isEmpty() || !userOpt.get().getPassword().equals(request.getPassword())) {
+        if (userOpt.isEmpty() || !passwordEncoder.matches(request.getPassword(), userOpt.get().getPassword())) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        User user = userOpt.get();
-        Map<String, Object> response = new HashMap<>();
-        response.put("token", "mocked-jwt-login-token-value");
-
-        Map<String, String> userDetails = new HashMap<>();
-        userDetails.put("email", user.getEmail());
-        userDetails.put("name", user.getName());
-        response.put("user", userDetails);
-
+        AuthResponse response = new AuthResponse(userOpt.get(), "mocked-jwt-login-token-value");
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
