@@ -63,4 +63,30 @@ public class VehicleControllerTest {
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[0].make").value("Honda"));
     }
+
+    @Test
+    public void shouldFilterVehiclesByCriteriaSuccessfully() throws Exception {
+        // Step A: Pre-seed varied vehicle records to evaluate accurate filtering
+        String suvJson = """
+                {
+                    "make": "Ford",
+                    "model": "Explorer",
+                    "category": "SUV",
+                    "price": 40000.0,
+                    "quantity": 2
+                }
+                """;
+
+        mockMvc.perform(post("/api/vehicles")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(suvJson));
+
+        // Step B: Target search endpoint focusing on Category (Red Phase Target)
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/vehicles/search")
+                .param("category", "SUV")
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$[0].make").value("Ford"));
+    }
 }
