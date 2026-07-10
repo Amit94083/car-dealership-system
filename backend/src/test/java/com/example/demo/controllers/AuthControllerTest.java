@@ -36,7 +36,7 @@ public class AuthControllerTest {
                 .content(userJson))
                 // This will fail with a 401 or 404, which is our true RED phase goal!
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.token").exists());
+                .andExpect(jsonPath("$.token").value(org.hamcrest.Matchers.matchesPattern("^[A-Za-z0-9-_=]+\\.[A-Za-z0-9-_=]+\\.[A-Za-z0-9-_=]+$")));
 
         // Fetch the saved user from the database to check encryption (Red Phase Target)
         com.example.demo.entities.User savedUser = userRepository.findByEmail("john@example.com").orElseThrow();
@@ -93,6 +93,6 @@ public class AuthControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(loginJson))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").exists());
+                .andExpect(jsonPath("$.token").value(org.hamcrest.Matchers.matchesPattern("^[A-Za-z0-9-_=]+\\.[A-Za-z0-9-_=]+\\.[A-Za-z0-9-_=]+$")));
     }
 }
