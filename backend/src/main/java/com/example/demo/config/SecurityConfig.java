@@ -63,12 +63,21 @@ public class SecurityConfig {
     public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
         org.springframework.web.cors.CorsConfiguration configuration = new org.springframework.web.cors.CorsConfiguration();
 
-        // Allow common local development frontend ports
-        configuration.setAllowedOrigins(java.util.List.of(
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "http://localhost:8080"
-        ));
+        // Dynamically resolve allowed origins from env config for Render/Vercel mapping
+        String allowedOriginsEnv = System.getenv("ALLOWED_ORIGINS");
+        if (allowedOriginsEnv != null && !allowedOriginsEnv.trim().isEmpty()) {
+            java.util.List<String> origins = java.util.stream.Stream.of(allowedOriginsEnv.split(","))
+                    .map(String::trim)
+                    .collect(java.util.stream.Collectors.toList());
+            configuration.setAllowedOrigins(origins);
+        } else {
+            // Allow common local development frontend ports
+            configuration.setAllowedOrigins(java.util.List.of(
+                    "http://localhost:3000",
+                    "http://localhost:5173",
+                    "http://localhost:8080"
+            ));
+        }
 
         // Explicitly permit necessary operational HTTP methods
         configuration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));

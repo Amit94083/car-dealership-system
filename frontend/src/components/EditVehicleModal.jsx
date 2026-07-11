@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Save, Car, IndianRupee, Package, Tag } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 export default function EditVehicleModal({ isOpen, onClose, userToken, vehicle, onVehicleUpdated }) {
   const [make, setMake] = useState('');
@@ -29,7 +30,7 @@ export default function EditVehicleModal({ isOpen, onClose, userToken, vehicle, 
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`http://localhost:8080/api/vehicles/${vehicle.id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/vehicles/${vehicle.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

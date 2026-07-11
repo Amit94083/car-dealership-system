@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, PlusCircle, Car, IndianRupee, Package, Tag, Image } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 export default function AddVehicleModal({ isOpen, onClose, userToken, onVehicleAdded }) {
   const [make, setMake] = useState('');
@@ -19,7 +20,7 @@ export default function AddVehicleModal({ isOpen, onClose, userToken, onVehicleA
       setLoading(true);
       setError(null);
 
-      const response = await fetch('http://localhost:8080/api/vehicles', {
+      const response = await fetch(`${API_BASE_URL}/api/vehicles`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ClipboardList, RefreshCw, AlertCircle } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 export default function OrderDrawer({ isOpen, onClose, userToken }) {
   const [orders, setOrders] = useState([]);
@@ -16,7 +17,7 @@ export default function OrderDrawer({ isOpen, onClose, userToken }) {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch('http://localhost:8080/api/orders/my-orders', {
+      const response = await fetch(`${API_BASE_URL}/api/orders/my-orders`, {
         headers: {
           'Authorization': `Bearer ${userToken}`
         }

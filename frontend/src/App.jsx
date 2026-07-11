@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, SlidersHorizontal, RefreshCw, X, CheckCircle } from 'lucide-react';
 import { jwtDecode } from 'jwt-decode'; // <-- Import the decoder plugin
+import { API_BASE_URL } from './config';
 import Navbar from './components/Navbar';
 import VehicleCard from './components/VehicleCard';
 import AuthModal from './components/AuthModal';
@@ -42,7 +43,7 @@ export default function App() {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch('http://localhost:8080/api/vehicles');
+      const response = await fetch(`${API_BASE_URL}/api/vehicles`);
       if (!response.ok) throw new Error(`Server status error: ${response.status}`);
       const data = await response.json();
       setVehicles(data);
@@ -59,7 +60,7 @@ export default function App() {
       setAuthLoading(true);
       setAuthError(null);
       
-      const response = await fetch('http://localhost:8080/api/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -131,7 +132,7 @@ export default function App() {
       setPurchaseError(null);
       setPurchaseSuccessMessage(null);
 
-      const response = await fetch('http://localhost:8080/api/orders', {
+      const response = await fetch(`${API_BASE_URL}/api/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -169,7 +170,7 @@ export default function App() {
       setPurchaseError(null);
       setPurchaseSuccessMessage(null);
 
-      const response = await fetch(`http://localhost:8080/api/vehicles/${vehicleId}`, {
+      const response = await fetch(`${API_BASE_URL}/api/vehicles/${vehicleId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${userToken}`

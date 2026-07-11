@@ -1,16 +1,67 @@
-# React + Vite
+# ApexMotors: Full-Stack Car Dealership Inventory System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+ApexMotors is an enterprise-grade, role-based Car Dealership Inventory System built from the ground up utilizing a strict Test-Driven Development (TDD) engineering workflow. The platform empowers regular consumers to seamlessly browse, search, and purchase premium vehicles, while strictly isolating administrative lifecycle capabilities (adding, updating, restocking, and deleting inventory items) to authenticated administrators via cryptographically signed JSON Web Tokens (JWT).
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Tech Stack Matrix
 
-## React Compiler
+### Backend Core Architecture
+* **Framework:** Java Spring Boot 3.x
+* **Security Layer:** Spring Security & Stateless JWT Interceptors
+* **Data Access:** Spring Data JPA / Hibernate ORM
+* **Persistent Layer:** SQLite Database Core (Persistent Production Profile)
+* **Testing Suite Engine:** JUnit 5, Mockito, AssertJ (Red-Green-Refactor coverage)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Frontend Engine
+* **Framework:** React 18+ (Vite Single Page Application Engine)
+* **Styling & Layout:** Tailwind CSS 3.x (Responsive Grid Mechanics)
+* **Component Architecture:** Functional modular state architecture with Lucide Icons
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 🛠️ Local System Installation & Startup Setup
+
+Ensure you have Java JDK 17+ and Node.js v18+ installed on your system before proceeding.
+
+### 1. Bootstrapping the Backend API Service
+Navigate to the backend system directory to execute tests and initiate the engine:
+```bash
+cd backend
+# Run the complete test suite to verify all green states
+./mvnw clean test
+# Launch the local application server instance
+./mvnw spring-boot:run
+
+
+## 🛠️ Local System Installation & Startup Setup
+
+Ensure you have Java JDK 17+ and Node.js v18+ installed on your system before proceeding.
+
+### 1. Bootstrapping the Backend API Service
+Navigate to the backend system directory to execute tests and initiate the engine:
+```bash
+cd backend
+# Run the complete test suite to verify all green states
+./mvnw clean test
+# Launch the local application server instance
+./mvnw spring-boot:run
+
+🗄️ Database Administration & Inspection Console:
+
+Console URL: http://localhost:8080/h2-console
+
+JDBC URL: jdbc:h2:mem:testdb (or your configured persistent SQLite file path string)
+
+Username: sa
+
+Password: (Leave blank or use your configured properties key)
+
+
+2.Bootstrapping the Frontend Client Dashboard
+
+cd frontend
+# Install node module package arrays
+npm install
+# Start the Vite local development pipeline
+npm run dev
