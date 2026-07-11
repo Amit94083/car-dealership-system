@@ -99,4 +99,15 @@ public class VehicleController {
         Vehicle updatedVehicle = vehicleRepository.save(vehicle);
         return new ResponseEntity<>(updatedVehicle, HttpStatus.OK);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteVehicle(@PathVariable Long id) {
+        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(id);
+        if (vehicleOpt.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        vehicleRepository.deleteById(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT); // 204 No Content
+    }
 }
