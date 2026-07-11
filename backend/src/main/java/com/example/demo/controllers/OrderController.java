@@ -28,8 +28,11 @@ public class OrderController {
         Optional<Vehicle> vehicleOpt = vehicleRepository.findById(orderRequest.getVehicleId());
 
         // Validation: Verify vehicle exists and has sufficient stock quantity
-        if (vehicleOpt.isEmpty() || vehicleOpt.get().getQuantity() < orderRequest.getQuantity()) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        if (vehicleOpt.isEmpty()) {
+            throw new IllegalArgumentException("Vehicle not found with ID: " + orderRequest.getVehicleId());
+        }
+        if (vehicleOpt.get().getQuantity() < orderRequest.getQuantity()) {
+            throw new IllegalArgumentException("Insufficient stock for vehicle ID: " + orderRequest.getVehicleId());
         }
 
         // Business Rule Action: Deduct purchased items from inventory stock
