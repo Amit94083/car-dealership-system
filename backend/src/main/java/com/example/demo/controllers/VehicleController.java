@@ -73,4 +73,30 @@ public class VehicleController {
         Vehicle updatedVehicle = vehicleRepository.save(vehicle);
         return new ResponseEntity<>(updatedVehicle, HttpStatus.OK);
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Vehicle> updateVehicle(
+            @PathVariable Long id,
+            @RequestBody Vehicle vehicleDetails) {
+
+        Optional<Vehicle> vehicleOpt = vehicleRepository.findById(id);
+        if (vehicleOpt.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
+        Vehicle vehicle = vehicleOpt.get();
+        vehicle.setMake(vehicleDetails.getMake());
+        vehicle.setModel(vehicleDetails.getModel());
+        vehicle.setCategory(vehicleDetails.getCategory());
+        vehicle.setPrice(vehicleDetails.getPrice());
+        vehicle.setQuantity(vehicleDetails.getQuantity());
+
+        // Preserve imageUrl if it exists and wasn't sent in the body context payload
+        if (vehicleDetails.getImageUrl() != null) {
+            vehicle.setImageUrl(vehicleDetails.getImageUrl());
+        }
+
+        Vehicle updatedVehicle = vehicleRepository.save(vehicle);
+        return new ResponseEntity<>(updatedVehicle, HttpStatus.OK);
+    }
 }
