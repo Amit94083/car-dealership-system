@@ -3,6 +3,7 @@ import { Search, Filter, SlidersHorizontal, RefreshCw, X, CheckCircle } from 'lu
 import Navbar from './components/Navbar';
 import VehicleCard from './components/VehicleCard';
 import AuthModal from './components/AuthModal';
+import OrderDrawer from './components/OrderDrawer'; // <-- Import the new component
 
 export default function App() {
   const [vehicles, setVehicles] = useState([]);
@@ -12,6 +13,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isOrderDrawerOpen, setIsOrderDrawerOpen] = useState(false); // <-- Toggle state rule
   const [userToken, setUserToken] = useState(localStorage.getItem('token') || null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -92,6 +94,7 @@ export default function App() {
     setUserToken(null);
     setPurchaseSuccessMessage(null);
     setPurchaseError(null);
+    setIsOrderDrawerOpen(false);
   };
 
   const handlePurchase = async (vehicleId, make, model) => {
@@ -145,6 +148,14 @@ export default function App() {
         userToken={userToken} 
         onSignOutClick={handleLogout} 
         onSignInClick={() => setIsAuthModalOpen(true)} 
+        onCartClick={() => {
+          if (!userToken) {
+            setAuthError("Please sign in to view your personalized purchase records.");
+            setIsAuthModalOpen(true);
+          } else {
+            setIsOrderDrawerOpen(true);
+          }
+        }}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -217,6 +228,13 @@ export default function App() {
           authLoading={authLoading}
         />
       )}
+
+      {/* RENDER THE SLIDING LOG DRAWER */}
+      <OrderDrawer 
+        isOpen={isOrderDrawerOpen}
+        onClose={() => setIsOrderDrawerOpen(false)}
+        userToken={userToken}
+      />
     </div>
   );
 }

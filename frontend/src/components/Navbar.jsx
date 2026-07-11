@@ -1,7 +1,7 @@
 import React from 'react';
 import { Car, ShoppingCart, LogOut, User } from 'lucide-react';
 
-export default function Navbar({ userToken, onSignOutClick, onSignInClick }) {
+export default function Navbar({ userToken, onSignOutClick, onSignInClick, onCartClick }) {
   return (
     <nav className="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -16,7 +16,10 @@ export default function Navbar({ userToken, onSignOutClick, onSignInClick }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <button className="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded-full transition-all">
+            <button 
+              onClick={onCartClick}
+              className="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded-full transition-all cursor-pointer"
+            >
               <ShoppingCart className="w-5 h-5" />
             </button>
 
