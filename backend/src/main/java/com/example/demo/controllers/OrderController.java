@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -43,5 +44,15 @@ public class OrderController {
 
         Order savedOrder = orderRepository.save(order);
         return new ResponseEntity<>(savedOrder, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/my-orders")
+    public ResponseEntity<List<Order>> getMyOrders() {
+        // Extract the sub email claim from the active SecurityContextHolder principal
+        String authenticatedEmail = (String) org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getPrincipal();
+
+        List<Order> userOrders = orderRepository.findByUserEmail(authenticatedEmail);
+        return new ResponseEntity<>(userOrders, HttpStatus.OK);
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -18,6 +19,12 @@ public class OrderControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private com.example.demo.repositories.OrderRepository orderRepository;
+
+    @Autowired
+    private com.example.demo.repositories.VehicleRepository vehicleRepository;
 
     @Test
     public void shouldProcessVehiclePurchaseOrderSuccessfully() throws Exception {
@@ -139,5 +146,36 @@ public class OrderControllerTest {
                 .content(unauthorizedOrderJson))
                 // Once secured, an order without a bearer token header must be blocked with 401 Unauthorized
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    public void shouldRetrieveOrderHistoryForAuthenticatedUserSuccessfully() throws Exception {
+        // Step A: Generate an isolated buyer user context token
+        String userEmail = "frequent.buyer@example.com";
+        String buyerToken = com.example.demo.config.JwtUtil.generateToken(userEmail, "USER");
+
+        // Step B: Seed an inventory vehicle and attach a matching order under that user
+        com.example.demo.entities.Vehicle vehicle = new com.example.demo.entities.Vehicle();
+        vehicle.setMake("Audi");
+        vehicle.setModel("e-tron");
+        vehicle.setCategory("Electric");
+        vehicle.setPrice(70000.0);
+        vehicle.setQuantity(5);
+        vehicle = vehicleRepository.save(vehicle);
+
+        com.example.demo.entities.Order order = new com.example.demo.entities.Order();
+        order.setVehicleId(vehicle.getId());
+        order.setQuantity(1);
+        // Add this line to satisfy the database table schema naming constraint:
+        order.setQuantityOrdered(1);
+        order.setUserEmail(userEmail); // Associated to our tester sub claim
+        orderRepository.save(order);
+
+        // Step C: Execute target request (Red Phase Target)
+        mockMvc.perform(get("/api/orders/my-orders")
+                .header("Authorization", "Bearer " + buyerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].userEmail").value(userEmail));
     }
 }
