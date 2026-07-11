@@ -6,6 +6,8 @@ import VehicleCard from './components/VehicleCard';
 import AuthModal from './components/AuthModal';
 import OrderDrawer from './components/OrderDrawer';
 import AddVehicleModal from './components/AddVehicleModal';
+import EditVehicleModal from './components/EditVehicleModal';
+import AnalyticsBanner from './components/AnalyticsBanner';
 
 export default function App() {
   const [vehicles, setVehicles] = useState([]);
@@ -20,6 +22,8 @@ export default function App() {
   const [userRole, setUserRole] = useState(null); // Tracking roles dynamically
   const [isAdminModeActive, setIsAdminModeActive] = useState(false); // Admin toggle indicator
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedVehicleForEdit, setSelectedVehicleForEdit] = useState(null);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -247,6 +251,11 @@ export default function App() {
           <p className="text-blue-100 text-sm sm:text-base max-w-md">Discover premium options synchronized directly with our running backend database state layer.</p>
         </div>
 
+        <AnalyticsBanner 
+          vehicles={vehicles} 
+          isAdminModeActive={isAdminModeActive} 
+        />
+
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
@@ -285,6 +294,10 @@ export default function App() {
                 isAdminModeActive={isAdminModeActive}
                 onPurchase={handlePurchase} 
                 onDelete={handleDeleteVehicle} // Hook up deletion action trigger
+                onEdit={(v) => {
+                  setSelectedVehicleForEdit(v);
+                  setIsEditModalOpen(true);
+                }}
               />
             ))}
           </div>
@@ -315,6 +328,17 @@ export default function App() {
         onClose={() => setIsAddModalOpen(false)}
         userToken={userToken}
         onVehicleAdded={fetchVehicles} // Auto refreshes showroom immediately
+      />
+
+      <EditVehicleModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedVehicleForEdit(null);
+        }}
+        vehicle={selectedVehicleForEdit}
+        userToken={userToken}
+        onVehicleUpdated={fetchVehicles}
       />
     </div>
   );

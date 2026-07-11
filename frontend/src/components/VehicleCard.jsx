@@ -1,7 +1,7 @@
 import React from 'react';
-import { Image, Trash2 } from 'lucide-react';
+import { Image, Trash2, Edit } from 'lucide-react';
 
-export default function VehicleCard({ vehicle, isAdminModeActive, onPurchase, onDelete }) {
+export default function VehicleCard({ vehicle, isAdminModeActive, onPurchase, onDelete, onEdit }) {
   return (
     <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col relative">
       
@@ -49,13 +49,22 @@ export default function VehicleCard({ vehicle, isAdminModeActive, onPurchase, on
 
         {/* Dynamic Action Buttons Conditional Scope */}
         {isAdminModeActive ? (
-          <button 
-            onClick={() => onDelete(vehicle.id, vehicle.make, vehicle.vehicle || vehicle.model)}
-            className="w-full py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg font-bold text-sm transition-all hover:bg-red-600 hover:text-white flex items-center justify-center gap-2 cursor-pointer shadow-xs"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>Delete Asset</span>
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button 
+              onClick={() => onEdit(vehicle)}
+              className="py-2 bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-600 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Edit className="w-4 h-4" />
+              <span>Edit</span>
+            </button>
+            <button 
+              onClick={() => onDelete(vehicle.id, vehicle.make, vehicle.model)}
+              className="py-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Delete</span>
+            </button>
+          </div>
         ) : (
           <button 
             disabled={vehicle.quantity === 0}
