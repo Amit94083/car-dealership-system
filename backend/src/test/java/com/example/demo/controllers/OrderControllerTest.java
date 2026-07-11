@@ -178,4 +178,26 @@ public class OrderControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].userEmail").value(userEmail));
     }
+
+    @Test
+    public void shouldReturnStructuredJsonErrorWhenVehicleIsNotFound() throws Exception {
+        String validUserToken = com.example.demo.config.JwtUtil.generateToken("buyer@example.com", "USER");
+
+        String invalidOrderJson = """
+                {
+                    "vehicleId": 9999,
+                    "quantity": 1
+                }
+                """;
+
+        // Execute and assert against a standardized error layout schema (Red Phase Target)
+        mockMvc.perform(post("/api/orders")
+                .header("Authorization", "Bearer " + validUserToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(invalidOrderJson))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.timestamp").exists());
+    }
 }
