@@ -157,4 +157,38 @@ public class VehicleControllerTest {
                 .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    public void shouldUpdateVehicleDetailsSuccessfullyByAdmin() throws Exception {
+        // Step A: Seed a vehicle to modify
+        String adminToken = com.example.demo.config.JwtUtil.generateToken("admin@dealership.com", "ADMIN");
+
+        com.example.demo.entities.Vehicle vehicle = new com.example.demo.entities.Vehicle();
+        vehicle.setMake("Tesla");
+        vehicle.setModel("Model 3");
+        vehicle.setCategory("Electric");
+        vehicle.setPrice(45000.0);
+        vehicle.setQuantity(10);
+        vehicle = vehicleRepository.save(vehicle);
+
+        // Step B: Create the update payload (modifying price and quantity)
+        String updateVehicleJson = """
+                {
+                    "make": "Tesla",
+                    "model": "Model 3",
+                    "category": "Electric",
+                    "price": 42000.0,
+                    "quantity": 8
+                }
+                """;
+
+        // Step C: Execute PUT request (Red Phase Target)
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/vehicles/" + vehicle.getId())
+                .header("Authorization", "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(updateVehicleJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(42000.0))
+                .andExpect(jsonPath("$.quantity").value(8));
+    }
 }
