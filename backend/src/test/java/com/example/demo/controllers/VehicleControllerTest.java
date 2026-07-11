@@ -191,4 +191,26 @@ public class VehicleControllerTest {
                 .andExpect(jsonPath("$.price").value(42000.0))
                 .andExpect(jsonPath("$.quantity").value(8));
     }
+
+    @Test
+    public void shouldDeleteVehicleSuccessfullyByAdmin() throws Exception {
+        // Step A: Seed a vehicle to be deleted
+        String adminToken = com.example.demo.config.JwtUtil.generateToken("admin@dealership.com", "ADMIN");
+
+        com.example.demo.entities.Vehicle vehicle = new com.example.demo.entities.Vehicle();
+        vehicle.setMake("Ford");
+        vehicle.setModel("Mustang");
+        vehicle.setCategory("Sports");
+        vehicle.setPrice(35000.0);
+        vehicle.setQuantity(2);
+        vehicle = vehicleRepository.save(vehicle);
+
+        // Step B: Execute the DELETE request (Red Phase Target)
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/vehicles/" + vehicle.getId())
+                .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isNoContent());
+
+        // Step C: Verify it is truly gone from the database
+        org.junit.jupiter.api.Assertions.assertTrue(vehicleRepository.findById(vehicle.getId()).isEmpty());
+    }
 }
