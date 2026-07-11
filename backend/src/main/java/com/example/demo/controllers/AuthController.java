@@ -36,7 +36,7 @@ public class AuthController {
 
         userRepository.save(user);
 
-        String token = com.example.demo.config.JwtUtil.generateToken(user.getEmail());
+        String token = com.example.demo.config.JwtUtil.generateToken(user.getEmail(), user.getRole());
         AuthResponse response = new AuthResponse(user, token);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
@@ -49,8 +49,9 @@ public class AuthController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        String token = com.example.demo.config.JwtUtil.generateToken(userOpt.get().getEmail());
-        AuthResponse response = new AuthResponse(userOpt.get(), token);
+        User user = userOpt.get();
+        String token = com.example.demo.config.JwtUtil.generateToken(user.getEmail(), user.getRole());
+        AuthResponse response = new AuthResponse(user, token);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

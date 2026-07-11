@@ -25,6 +25,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/h2-console", "/h2-console/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/vehicles").hasAuthority("ADMIN")
                 .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/vehicles/**").hasAuthority("ADMIN")
@@ -39,9 +40,23 @@ public class SecurityConfig {
                 })
             )
             // Add custom security verification context filter
-            .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new JwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class)
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.disable())
+            );
 
         return http.build();
+    }
+
+    /**
+     * Completely bypasses the Spring Security filter chain for H2 console paths.
+     * This is necessary in Spring Boot 4.x / Spring Security 7.x where permitAll()
+     * alone is insufficient — the filter chain still intercepts and can return 401.
+     */
+    @Bean
+    public org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer webSecurityCustomizer() {
+        return (web) -> web.ignoring()
+                .requestMatchers(org.springframework.boot.security.autoconfigure.web.servlet.PathRequest.toH2Console());
     }
 
     @Bean
