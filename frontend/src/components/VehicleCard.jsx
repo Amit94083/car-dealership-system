@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Trash2, Edit } from 'lucide-react';
+import { Image, Trash2, Edit3 } from 'lucide-react';
 
 export default function VehicleCard({ vehicle, isAdminModeActive, onPurchase, onDelete, onEdit }) {
   return (
@@ -49,19 +49,19 @@ export default function VehicleCard({ vehicle, isAdminModeActive, onPurchase, on
 
         {/* Dynamic Action Buttons Conditional Scope */}
         {isAdminModeActive ? (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 w-full">
             <button 
               onClick={() => onEdit(vehicle)}
-              className="py-2 bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-600 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+              className="py-2 bg-gray-100 text-gray-700 border border-gray-200 rounded-lg font-semibold text-xs transition-all hover:bg-gray-200 flex items-center justify-center gap-1 cursor-pointer w-full"
             >
-              <Edit className="w-4 h-4" />
+              <Edit3 className="w-3.5 h-3.5" />
               <span>Edit</span>
             </button>
             <button 
               onClick={() => onDelete(vehicle.id, vehicle.make, vehicle.model)}
-              className="py-2 bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+              className="py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg font-semibold text-xs transition-all hover:bg-red-600 hover:text-white flex items-center justify-center gap-1 cursor-pointer w-full"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5" />
               <span>Delete</span>
             </button>
           </div>

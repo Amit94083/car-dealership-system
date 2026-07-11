@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Edit3, IndianRupee, Package, Tag, Image } from 'lucide-react';
+import { X, Save, Car, IndianRupee, Package, Tag } from 'lucide-react';
 
-export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, onVehicleUpdated }) {
+export default function EditVehicleModal({ isOpen, onClose, userToken, vehicle, onVehicleUpdated }) {
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [price, setPrice] = useState('');
   const [quantity, setQuantity] = useState('');
   const [category, setCategory] = useState('Electric');
-  const [imageUrl, setImageUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Sync form inputs with the selected vehicle whenever it opens
   useEffect(() => {
     if (vehicle) {
       setMake(vehicle.make || '');
@@ -18,9 +18,8 @@ export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, 
       setPrice(vehicle.price || '');
       setQuantity(vehicle.quantity || '');
       setCategory(vehicle.category || 'Electric');
-      setImageUrl(vehicle.imageUrl || '');
     }
-  }, [vehicle]);
+  }, [vehicle, isOpen]);
 
   if (!isOpen || !vehicle) return null;
 
@@ -42,11 +41,11 @@ export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, 
           price: parseFloat(price),
           quantity: parseInt(quantity, 10),
           category,
-          imageUrl: imageUrl.trim() || vehicle.imageUrl
+          imageUrl: vehicle.imageUrl // Preserving original graphic mapping path
         })
       });
 
-      if (!response.ok) throw new Error('Failed to update asset in the database inventory.');
+      if (!response.ok) throw new Error('Failed to update inventory record on backend server.');
 
       onVehicleUpdated();
       onClose();
@@ -66,10 +65,10 @@ export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, 
         
         <div className="p-6 sm:p-8">
           <div className="flex items-center gap-2 mb-6">
-            <div className="p-2 bg-amber-600 rounded-lg text-white">
-              <Edit3 className="w-5 h-5" />
+            <div className="p-2 bg-blue-600 rounded-lg text-white">
+              <Car className="w-5 h-5" />
             </div>
-            <h2 className="text-xl font-bold tracking-tight text-gray-900">Edit Showroom Vehicle</h2>
+            <h2 className="text-xl font-bold tracking-tight text-gray-900">Modify Asset Configurations</h2>
           </div>
 
           {error && <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs font-medium rounded-lg">{error}</div>}
@@ -78,36 +77,28 @@ export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Brand / Make</label>
-                <input type="text" required value={make} onChange={(e) => setMake(e.target.value)} placeholder="Porsche" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all" />
+                <input type="text" required value={make} onChange={(e) => setMake(e.target.value)} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all" />
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Model Variant</label>
-                <input type="text" required value={model} onChange={(e) => setModel(e.target.value)} placeholder="Taycan" className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all" />
+                <input type="text" required value={model} onChange={(e) => setModel(e.target.value)} className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Price (₹)</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Adjusted Price (₹)</label>
                 <div className="relative">
                   <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input type="number" min="0" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="92000" className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all" />
+                  <input type="number" min="0" required value={price} onChange={(e) => setPrice(e.target.value)} className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all" />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Initial Stock</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Update Stock</label>
                 <div className="relative">
                   <Package className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input type="number" min="1" required value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="5" className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all" />
+                  <input type="number" min="0" required value={quantity} onChange={(e) => setQuantity(e.target.value)} className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all" />
                 </div>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Image URL</label>
-              <div className="relative">
-                <Image className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://example.com/car.jpg" className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all" />
               </div>
             </div>
 
@@ -115,7 +106,7 @@ export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, 
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5">Classification Category</label>
               <div className="relative">
                 <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all appearance-none cursor-pointer">
+                <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:bg-white transition-all appearance-none cursor-pointer">
                   <option value="Electric">Electric</option>
                   <option value="Sports">Sports</option>
                   <option value="Sedan">Sedan</option>
@@ -123,8 +114,9 @@ export default function EditVehicleModal({ isOpen, onClose, vehicle, userToken, 
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="w-full py-2.5 bg-amber-600 text-white font-semibold text-sm rounded-lg hover:bg-amber-700 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
-              {loading ? 'Updating Asset...' : 'Save Changes'}
+            <button type="submit" disabled={loading} className="w-full py-2.5 bg-blue-600 text-white font-semibold text-sm rounded-lg hover:bg-blue-700 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer">
+              <Save className="w-4 h-4" />
+              <span>{loading ? 'Saving Updates...' : 'Commit Variations'}</span>
             </button>
           </form>
         </div>

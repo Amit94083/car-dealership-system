@@ -22,6 +22,7 @@ export default function App() {
   const [userRole, setUserRole] = useState(null); // Tracking roles dynamically
   const [isAdminModeActive, setIsAdminModeActive] = useState(false); // Admin toggle indicator
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAppInitializing, setIsAppInitializing] = useState(true); // New boot-up guard flag
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedVehicleForEdit, setSelectedVehicleForEdit] = useState(null);
   
@@ -35,31 +36,7 @@ export default function App() {
 
   const categories = ['All', 'Electric', 'Sports', 'Sedan'];
 
-  // Parse out payload fields instantly if a valid token is present
-  useEffect(() => {
-    if (userToken) {
-      try {
-        const decoded = jwtDecode(userToken);
-        
-        // 👆 ADD THIS LINE TO DEBUG THE ROLES LIVE:
-        console.log("=== DECODED JWT PAYLOAD ===", decoded);
-
-        // We'll broaden this to catch 'authorities' arrays too
-        const extractedRole = decoded.role || decoded.roles || decoded.authorities || 'USER';
-        setUserRole(String(extractedRole));
-      } catch (e) {
-        console.error("Invalid token format caught:", e);
-        handleLogout();
-      }
-    } else {
-      setUserRole(null);
-      setIsAdminModeActive(false);
-    }
-  }, [userToken]);
-
-  useEffect(() => {
-    fetchVehicles();
-  }, []);
+  // Old token and fetch effects have been replaced by the dynamic session initializer below
 
   const fetchVehicles = async () => {
     try {
@@ -111,6 +88,18 @@ export default function App() {
 
       localStorage.setItem('token', tokenValue.trim());
       setUserToken(tokenValue.trim());
+
+      try {
+        const decoded = jwtDecode(tokenValue.trim());
+        const extractedRole = decoded.role || decoded.roles || decoded.authorities || 'USER';
+        setUserRole(String(extractedRole));
+        if (extractedRole === 'ADMIN' || extractedRole === 'ROLE_ADMIN') {
+          setIsAdminModeActive(true);
+        }
+      } catch (e) {
+        console.error("Error decoding token in handleLogin:", e);
+      }
+
       setIsAuthModalOpen(false);
       setEmail('');
       setPassword('');
@@ -198,11 +187,59 @@ export default function App() {
     }
   };
 
+  // 1. DYNAMIC SESSION INITIALIZER HOOK
+  useEffect(() => {
+    const initializeSession = () => {
+      const savedToken = localStorage.getItem('token');
+      if (savedToken) {
+        try {
+          const decoded = jwtDecode(savedToken);
+          
+          // Check if token has expired (exp is in seconds)
+          const currentTime = Date.now() / 1000;
+          if (decoded.exp && decoded.exp < currentTime) {
+            console.warn("Stored JWT session expired. Clearing context.");
+            handleLogout();
+          } else {
+            // Token is active and valid! Restore profile credentials
+            setUserToken(savedToken);
+            const extractedRole = decoded.role || decoded.roles || decoded.authorities || 'USER';
+            setUserRole(String(extractedRole));
+            
+            // Auto-restore Admin Mode preference if they were an admin
+            if (extractedRole === 'ADMIN' || extractedRole === 'ROLE_ADMIN') {
+              setIsAdminModeActive(true);
+            }
+          }
+        } catch (e) {
+          console.error("Error restoring corrupted session token:", e);
+          handleLogout();
+        }
+      }
+      setIsAppInitializing(false);
+    };
+
+    initializeSession();
+    fetchVehicles();
+  }, []);
+
   const filteredVehicles = vehicles.filter(vehicle => {
     const matchesSearch = `${vehicle.make} ${vehicle.model}`.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'All' || vehicle.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
+
+  // Step 2: Add the Boot-up Initialization Guard
+  if (isAppInitializing) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-3" />
+          <p className="text-gray-500 font-semibold text-sm">Resuming secure terminal session...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
