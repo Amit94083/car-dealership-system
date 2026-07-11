@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, SlidersHorizontal, RefreshCw, X, CheckCircle } from 'lucide-react';
+import { jwtDecode } from 'jwt-decode'; // <-- Import the decoder plugin
 import Navbar from './components/Navbar';
 import VehicleCard from './components/VehicleCard';
 import AuthModal from './components/AuthModal';
-import OrderDrawer from './components/OrderDrawer'; // <-- Import the new component
+import OrderDrawer from './components/OrderDrawer';
 
 export default function App() {
   const [vehicles, setVehicles] = useState([]);
@@ -13,8 +14,11 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [isOrderDrawerOpen, setIsOrderDrawerOpen] = useState(false); // <-- Toggle state rule
+  const [isOrderDrawerOpen, setIsOrderDrawerOpen] = useState(false);
   const [userToken, setUserToken] = useState(localStorage.getItem('token') || null);
+  const [userRole, setUserRole] = useState(null); // Tracking roles dynamically
+  const [isAdminModeActive, setIsAdminModeActive] = useState(false); // Admin toggle indicator
+  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState(null);
@@ -24,6 +28,28 @@ export default function App() {
   const [purchaseError, setPurchaseError] = useState(null);
 
   const categories = ['All', 'Electric', 'Sports', 'Sedan'];
+
+  // Parse out payload fields instantly if a valid token is present
+  useEffect(() => {
+    if (userToken) {
+      try {
+        const decoded = jwtDecode(userToken);
+        
+        // 👆 ADD THIS LINE TO DEBUG THE ROLES LIVE:
+        console.log("=== DECODED JWT PAYLOAD ===", decoded);
+
+        // We'll broaden this to catch 'authorities' arrays too
+        const extractedRole = decoded.role || decoded.roles || decoded.authorities || 'USER';
+        setUserRole(String(extractedRole));
+      } catch (e) {
+        console.error("Invalid token format caught:", e);
+        handleLogout();
+      }
+    } else {
+      setUserRole(null);
+      setIsAdminModeActive(false);
+    }
+  }, [userToken]);
 
   useEffect(() => {
     fetchVehicles();
@@ -92,6 +118,8 @@ export default function App() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     setUserToken(null);
+    setUserRole(null);
+    setIsAdminModeActive(false);
     setPurchaseSuccessMessage(null);
     setPurchaseError(null);
     setIsOrderDrawerOpen(false);
@@ -136,6 +164,34 @@ export default function App() {
     }
   };
 
+  // NEW: Secure Administrative Deletion Handshake Route
+  const handleDeleteVehicle = async (vehicleId, make, model) => {
+    if (!window.confirm(`Are you absolutely sure you want to delete the ${make} ${model} permanently from the warehouse catalog inventory?`)) {
+      return;
+    }
+
+    try {
+      setPurchaseError(null);
+      setPurchaseSuccessMessage(null);
+
+      const response = await fetch(`http://localhost:8080/api/vehicles/${vehicleId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${userToken}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("Administrative clearing privileges denied or missing resource mapping.");
+      }
+
+      setPurchaseSuccessMessage(`Successfully removed the ${make} ${model} from the dealership warehouse records.`);
+      fetchVehicles(); // Sync display array
+    } catch (err) {
+      setPurchaseError(err.message);
+    }
+  };
+
   const filteredVehicles = vehicles.filter(vehicle => {
     const matchesSearch = `${vehicle.make} ${vehicle.model}`.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'All' || vehicle.category === selectedCategory;
@@ -146,6 +202,9 @@ export default function App() {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <Navbar 
         userToken={userToken} 
+        userRole={userRole}
+        isAdminModeActive={isAdminModeActive}
+        onAdminToggle={() => setIsAdminModeActive(!isAdminModeActive)}
         onSignOutClick={handleLogout} 
         onSignInClick={() => setIsAuthModalOpen(true)} 
         onCartClick={() => {
@@ -170,6 +229,13 @@ export default function App() {
           <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 text-sm font-semibold rounded-xl flex items-center gap-3 shadow-xs">
             <X className="w-5 h-5 text-red-600 shrink-0" />
             <div>{purchaseError}</div>
+          </div>
+        )}
+
+        {/* Dynamic Admin Notification Bar Header */}
+        {isAdminModeActive && (
+          <div className="mb-6 p-4 bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold rounded-xl shadow-xs">
+            ⚠️ Administrative Terminal Scope Active: Destructive catalog editing mutations are now unlocked.
           </div>
         )}
 
@@ -210,7 +276,13 @@ export default function App() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} onPurchase={handlePurchase} />
+              <VehicleCard 
+                key={vehicle.id} 
+                vehicle={vehicle} 
+                isAdminModeActive={isAdminModeActive}
+                onPurchase={handlePurchase} 
+                onDelete={handleDeleteVehicle} // Hook up deletion action trigger
+              />
             ))}
           </div>
         )}
@@ -229,7 +301,6 @@ export default function App() {
         />
       )}
 
-      {/* RENDER THE SLIDING LOG DRAWER */}
       <OrderDrawer 
         isOpen={isOrderDrawerOpen}
         onClose={() => setIsOrderDrawerOpen(false)}

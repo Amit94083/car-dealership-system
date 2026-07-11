@@ -1,15 +1,19 @@
 import React from 'react';
-import { Image } from 'lucide-react';
+import { Image, Trash2 } from 'lucide-react';
 
-export default function VehicleCard({ vehicle, onPurchase }) {
+export default function VehicleCard({ vehicle, isAdminModeActive, onPurchase, onDelete }) {
   return (
-    <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+    <div className="group bg-white border border-gray-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col relative">
+      
+      {/* Visual Overlay Image Placeholder Frame */}
       <div className="aspect-video bg-gray-100 border-b border-gray-200 flex items-center justify-center text-gray-400 relative">
         <Image className="w-8 h-8 opacity-40 group-hover:scale-110 transition-transform" />
-        <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-white/90 text-gray-600 rounded-md border border-gray-200">
+        <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-white/90 text-gray-600 rounded-md border border-gray-200 shadow-xs">
           {vehicle.category}
         </span>
       </div>
+
+      {/* Information Details Card Body Context Area */}
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div>
           <h3 className="font-bold text-lg leading-tight mb-1 group-hover:text-blue-600 transition-colors">
@@ -22,15 +26,27 @@ export default function VehicleCard({ vehicle, onPurchase }) {
             </span>
           </div>
         </div>
-        <button
-          disabled={vehicle.quantity === 0}
-          onClick={() => onPurchase(vehicle.id, vehicle.make, vehicle.model)}
-          className={`w-full py-2 rounded-lg font-semibold text-sm transition-all cursor-pointer ${
-            vehicle.quantity > 0 ? 'bg-gray-950 text-white hover:bg-blue-600' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-          }`}
-        >
-          Purchase Vehicle
-        </button>
+
+        {/* Dynamic Action Buttons Conditional Scope */}
+        {isAdminModeActive ? (
+          <button 
+            onClick={() => onDelete(vehicle.id, vehicle.make, vehicle.vehicle || vehicle.model)}
+            className="w-full py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg font-bold text-sm transition-all hover:bg-red-600 hover:text-white flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Delete Asset</span>
+          </button>
+        ) : (
+          <button 
+            disabled={vehicle.quantity === 0}
+            onClick={() => onPurchase(vehicle.id, vehicle.make, vehicle.model)}
+            className={`w-full py-2 rounded-lg font-semibold text-sm transition-all shadow-xs cursor-pointer ${
+              vehicle.quantity > 0 ? 'bg-gray-950 text-white hover:bg-blue-600' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+            }`}
+          >
+            Purchase Vehicle
+          </button>
+        )}
       </div>
     </div>
   );
