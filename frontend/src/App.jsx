@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import VehicleCard from './components/VehicleCard';
 import AuthModal from './components/AuthModal';
 import OrderDrawer from './components/OrderDrawer';
+import AddVehicleModal from './components/AddVehicleModal';
 
 export default function App() {
   const [vehicles, setVehicles] = useState([]);
@@ -18,6 +19,7 @@ export default function App() {
   const [userToken, setUserToken] = useState(localStorage.getItem('token') || null);
   const [userRole, setUserRole] = useState(null); // Tracking roles dynamically
   const [isAdminModeActive, setIsAdminModeActive] = useState(false); // Admin toggle indicator
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -205,6 +207,7 @@ export default function App() {
         userRole={userRole}
         isAdminModeActive={isAdminModeActive}
         onAdminToggle={() => setIsAdminModeActive(!isAdminModeActive)}
+        onAddVehicleClick={() => setIsAddModalOpen(true)}
         onSignOutClick={handleLogout} 
         onSignInClick={() => setIsAuthModalOpen(true)} 
         onCartClick={() => {
@@ -305,6 +308,13 @@ export default function App() {
         isOpen={isOrderDrawerOpen}
         onClose={() => setIsOrderDrawerOpen(false)}
         userToken={userToken}
+      />
+
+      <AddVehicleModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        userToken={userToken}
+        onVehicleAdded={fetchVehicles} // Auto refreshes showroom immediately
       />
     </div>
   );

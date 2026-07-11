@@ -58,7 +58,7 @@ export default function AdminPanel({ isOpen, onClose, vehicles, userToken, onDel
                         {v.category}
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-bold text-gray-900">${v.price.toLocaleString()}</td>
+                    <td className="px-6 py-4 font-bold text-gray-900">₹{v.price.toLocaleString()}</td>
                     <td className="px-6 py-4">
                       <span className={`text-xs px-2 py-0.5 font-bold rounded-md ${v.quantity > 0 ? 'text-green-700 bg-green-50' : 'text-red-700 bg-red-50'}`}>
                         {v.quantity} units

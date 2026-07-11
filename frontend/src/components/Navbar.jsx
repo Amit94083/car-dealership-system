@@ -1,8 +1,8 @@
 import React from 'react';
-import { Car, ShoppingCart, LogOut, User, ShieldCheck } from 'lucide-react';
+import { Car, ShoppingCart, LogOut, User, ShieldCheck, PlusCircle } from 'lucide-react';
 
 export default function Navbar({ 
-  userToken, userRole, isAdminModeActive, onAdminToggle, onSignOutClick, onSignInClick, onCartClick 
+  userToken, userRole, isAdminModeActive, onAdminToggle, onAddVehicleClick, onSignOutClick, onSignInClick, onCartClick 
 }) {
   // Check if token claims confirm administrator credentials
   const isAdmin = userRole === 'ADMIN' || userRole === 'ROLE_ADMIN';
@@ -19,6 +19,17 @@ export default function Navbar({
           </div>
           
           <div className="flex items-center gap-4">
+            {/* NEW: Add Vehicle Button for Admin */}
+            {userToken && isAdmin && (
+              <button 
+                onClick={onAddVehicleClick}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-full text-xs font-bold uppercase tracking-wider hover:bg-blue-700 transition-all cursor-pointer shadow-xs"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span className="hidden sm:inline">Add Vehicle</span>
+              </button>
+            )}
+
             {/* NEW: Admin Console Toggle Switch Button */}
             {userToken && isAdmin && (
               <button 
