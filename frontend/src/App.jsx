@@ -27,10 +27,7 @@ export default function App() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedVehicleForEdit, setSelectedVehicleForEdit] = useState(null);
   
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState(null);
-  const [authLoading, setAuthLoading] = useState(false);
 
   const [purchaseSuccessMessage, setPurchaseSuccessMessage] = useState(null);
   const [purchaseError, setPurchaseError] = useState(null);
@@ -54,62 +51,7 @@ export default function App() {
     }
   };
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      setAuthLoading(true);
-      setAuthError(null);
-      
-      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
 
-      const rawText = await response.text();
-
-      if (!response.ok) {
-        let errorMessage = 'Authentication failed.';
-        try {
-          const errorData = JSON.parse(rawText);
-          errorMessage = errorData.message || errorMessage;
-        } catch (e) {
-          if (rawText) errorMessage = rawText;
-        }
-        throw new Error(errorMessage);
-      }
-
-      let tokenValue = '';
-      try {
-        const data = JSON.parse(rawText);
-        tokenValue = data.token || data.jwt || rawText;
-      } catch (e) {
-        tokenValue = rawText;
-      }
-
-      localStorage.setItem('token', tokenValue.trim());
-      setUserToken(tokenValue.trim());
-
-      try {
-        const decoded = jwtDecode(tokenValue.trim());
-        const extractedRole = decoded.role || decoded.roles || decoded.authorities || 'USER';
-        setUserRole(String(extractedRole));
-        if (extractedRole === 'ADMIN' || extractedRole === 'ROLE_ADMIN') {
-          setIsAdminModeActive(true);
-        }
-      } catch (e) {
-        console.error("Error decoding token in handleLogin:", e);
-      }
-
-      setIsAuthModalOpen(false);
-      setEmail('');
-      setPassword('');
-    } catch (err) {
-      setAuthError(err.message);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -345,13 +287,21 @@ export default function App() {
       {isAuthModalOpen && (
         <AuthModal 
           onClose={() => { setIsAuthModalOpen(false); setAuthError(null); }}
-          authError={authError}
-          onSubmit={handleLogin}
-          email={email}
-          setEmail={setEmail}
-          password={password}
-          setPassword={setPassword}
-          authLoading={authLoading}
+          initialError={authError}
+          onAuthSuccess={(token) => {
+            localStorage.setItem('token', token);
+            setUserToken(token);
+            try {
+              const decoded = jwtDecode(token);
+              const extractedRole = decoded.role || decoded.roles || decoded.authorities || 'USER';
+              setUserRole(String(extractedRole));
+              if (extractedRole === 'ADMIN' || extractedRole === 'ROLE_ADMIN') {
+                setIsAdminModeActive(true);
+              }
+            } catch (e) {
+              console.error("Error decoding token:", e);
+            }
+          }}
         />
       )}
 
